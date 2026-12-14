@@ -1,0 +1,73 @@
+{
+  "model": "mobilenet_v3_large",
+  "input": {
+    "name": "image",
+    "size": 224,
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "layout": "NCHW",
+    "range": "0-1 before normalise"
+  },
+  "output": {
+    "name": "probs",
+    "note": "softmax already applied in the graph"
+  },
+  "classes": [
+    {
+      "id": "e_waste",
+      "label": "E-waste",
+      "bin": "hazardous",
+      "note": "Never in a bin. Hand batteries, bulbs and electronics to the collector."
+    },
+    {
+      "id": "food_waste",
+      "label": "Food waste",
+      "bin": "wet",
+      "note": "Kitchen scraps, peels, leftovers and garden trimmings go to composting."
+    },
+    {
+      "id": "glass",
+      "label": "Glass",
+      "bin": "dry",
+      "note": "Rinse it. If it is broken, wrap it in newspaper and tell the collector."
+    },
+    {
+      "id": "metal",
+      "label": "Metal",
+      "bin": "dry",
+      "note": "Rinse cans and foil. Flatten them if you can."
+    },
+    {
+      "id": "paper",
+      "label": "Paper and cardboard",
+      "bin": "dry",
+      "note": "Keep it clean and dry. Flatten boxes so they take less room."
+    },
+    {
+      "id": "plastic",
+      "label": "Plastic",
+      "bin": "dry",
+      "note": "Rinse and dry it first, so it doesn't spoil the rest of the batch."
+    },
+    {
+      "id": "sanitary",
+      "label": "Sanitary and reject",
+      "bin": "reject",
+      "note": "Wrap it in newspaper and hand it over separately."
+    },
+    {
+      "id": "textile",
+      "label": "Cloth and footwear",
+      "bin": "dry",
+      "note": "Clean cloth and shoes go to the society donation drive, not the bin."
+    }
+  ]
+}

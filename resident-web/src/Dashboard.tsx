@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { LogOut, Megaphone, CircleHelp, ChevronRight, HeartHandshake, Sprout } from "lucide-react";
+import { LogOut, Megaphone, CircleHelp, ChevronRight, HeartHandshake, Sprout, Camera } from "lucide-react";
 import { api, type Announcement, type Faq, type Session } from "./api";
 import { Card } from "./ui";
 import GuideViewer, { GUIDE_SRC, GUIDE_THUMB } from "./GuideViewer";
 import FaqSheet from "./FaqSheet";
 import ReportSheet from "./ReportSheet";
+import Scan from "./Scan";
 import BuddySheet, { BuddyHero, useBuddy } from "./Buddy";
 import { Mascot } from "./Mascot";
 import BinCarousel from "./BinCarousel";
@@ -45,7 +46,7 @@ function NoticeCard({ n }: { n: Announcement }) {
   );
 }
 
-type Sheet = "faq" | "guide" | "report" | "install" | "buddy" | null;
+type Sheet = "faq" | "guide" | "report" | "install" | "buddy" | "scan" | null;
 
 // The regular refresh only redraws the page if something actually changed, so it can't interrupt scrolling.
 const unchanged = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -174,6 +175,17 @@ export default function Dashboard({ session, onSignOut }: { session: Session; on
 
           <BuddyHero onAsk={askFromHome} count={msgs.length} busy={busy} onResume={() => openSheet("buddy")} heroRef={hero} />
 
+          <button onClick={() => openSheet("scan")}
+            className="tilt card press relative mt-3 flex w-full items-center gap-3 overflow-hidden bg-sky p-3.5 text-left">
+            <span className="float-a absolute -right-6 -top-6 h-20 w-20 rounded-full bg-white/40" />
+            <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-white"><Camera size={23} /></span>
+            <span className="relative min-w-0 flex-1">
+              <span className="block font-display text-[19px] font-extrabold leading-tight">Scan an item</span>
+              <span className="block text-[13px] leading-snug opacity-75">Not sure what it is? Point your camera at it and I'll tell you the bin.</span>
+            </span>
+            <ChevronRight size={20} className="relative shrink-0 opacity-60" />
+          </button>
+
           <aside className="card mt-4 bg-mint p-4">
             <div className="flex items-center gap-3">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-white text-leaf"><Sprout size={22} /></span>
@@ -261,6 +273,7 @@ export default function Dashboard({ session, onSignOut }: { session: Session; on
         {stage.shown === "report" && <ReportSheet session={session} faqCount={faqs?.length ?? null} onClose={closeSheet} onAsk={askFromSheet} />}
         {stage.shown === "install" && <InstallHelp onClose={closeSheet} />}
         {stage.shown === "faq" && <FaqSheet faqs={faqs} failed={faqErr} onRetry={loadFaqs} onClose={closeSheet} onAsk={askFromSheet} />}
+        {stage.shown === "scan" && <Scan session={session} onClose={closeSheet} onAsk={askFromSheet} />}
       </SheetStage.Provider>
     </>
   );

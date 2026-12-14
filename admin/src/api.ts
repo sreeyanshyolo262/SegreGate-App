@@ -43,6 +43,23 @@ export interface Faq { id: string; topic: FaqTopic; question: string; answer: st
 
 export interface Resident { block: string; flat: string; firstSeen: string; lastSeen: string }
 
+export type Stream = "wet" | "dry" | "reject";
+export type Rating = "clean" | "minor" | "major";
+export const STREAMS: Stream[] = ["wet", "dry", "reject"];
+
+export interface Collector { id: string; name: string; code: string; active: boolean; createdAt: string; lastSeen: string | null }
+export interface BinSticker { id: string; block: string; stream: Stream; label: string; where: string; qr: string }
+
+export interface Collection {
+  days: number;
+  checks: number;
+  contamination: number | null;
+  byRating: Record<Rating, number>;
+  kg: Record<Stream, number>;
+  blocks: { block: string; checks: number; contamination: number | null; kg: number }[];
+  scans: { total: number; onDevice: number; vision: number; corrected: number; accuracy: number | null };
+}
+
 let key = "";
 try { key = sessionStorage.getItem("sg-admin-key") ?? ""; } catch { /* storage unavailable */ }
 
@@ -83,4 +100,11 @@ export const api = {
   announcements: () => call<Announcement[]>("/announcements"),
   saveAnnouncement: (a: Partial<Announcement>) => (a.id ? call<Announcement>(`/announcements/${a.id}`, "PUT", a) : call<Announcement>("/announcements", "POST", a)),
   deleteAnnouncement: (id: number) => call(`/announcements/${id}`, "DELETE"),
+
+  // --- collectors and collection health ---
+  collectors: () => call<Collector[]>("/admin/collectors"),
+  addCollector: (name: string) => call<Collector>("/admin/collectors", "POST", { name }),
+  setCollectorActive: (id: string, active: boolean) => call<Collector>(`/admin/collectors/${id}/active`, "POST", { active }),
+  bins: () => call<BinSticker[]>("/admin/bins"),
+  collection: () => call<Collection>("/admin/collection"),
 };

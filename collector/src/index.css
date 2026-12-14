@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("./fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("./fonts/dm-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+/* The same palette as the resident app, so the two feel like one system. */
+@theme {
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --color-cream: #fffbea;
+  --color-ink: #12332a;
+  --color-leaf: #1f7a4a;
+  --color-moss: #0f4c36;
+  --color-mint: #d4f6d9;
+  --color-peach: #ffe2d4;
+  --color-sky: #d3e6ff;
+  --color-butter: #fff3b0;
+  --color-blush: #ffd5d5;
+}
+
+:root {
+  --spring-soft: cubic-bezier(.2, .8, .2, 1);
+  --spring-bouncy: cubic-bezier(.3, 1.3, .6, 1);
+}
+
+html { -webkit-text-size-adjust: 100%; }
+html, body, #root { min-height: 100%; }
+body {
+  margin: 0;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer base {
+  button, a, input, select, textarea {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    font: inherit;
+    color: inherit;
+  }
+}
+
+.card {
+  border: 2px solid var(--color-ink);
+  border-radius: 22px;
+  box-shadow: 0 3px 0 var(--color-ink);
+}
+.card-soft { border-radius: 22px; }
+
+.press { transition: transform .5s var(--spring-bouncy), box-shadow .2s ease, opacity .2s ease; }
+.press:active { transform: translateY(2px) scale(.985); box-shadow: 0 1px 0 var(--color-ink); transition-duration: .07s; }
+.card-soft.press:active { box-shadow: none; opacity: .85; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .5s var(--spring-soft) backwards; }
+
+@keyframes pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+.pop { animation: pop .45s var(--spring-bouncy) backwards; }
+
+/* Collectors work in basements and stairwells: never hide anything behind motion. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

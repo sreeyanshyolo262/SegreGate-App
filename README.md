@@ -16,7 +16,7 @@ Most societies tell residents to segregate, but nobody checks whether it happens
 
 | Role | What they get |
 |---|---|
-| **Resident** | Scan an item to find the right bin, with a reason. Ask waste questions in chat. See their flat's score, streak, badges and rank. Get pickup reminders and society announcements. |
+| **Resident** | Photograph an item to find the right bin, with a reason. Ask waste questions in chat. See their flat's score, streak, badges and rank. Get pickup reminders and society announcements. |
 | **Admin** (committee / facility manager) | Dashboard with contamination rate, waste volume by category, block and floor heatmap, trends and forecasts. Manage blocks, flats, residents and collectors. Run challenges, post notices, download weekly reports. |
 | **Collector** | See the pickup route and bins. Scan a bin QR and rate it clean, minor or major contamination, with an optional photo. Log weights by category. These checks feed the leaderboard. |
 
@@ -61,15 +61,20 @@ React + Vite web app for the committee.
 
 ## Collector app
 
+A separate mobile-first web app (`collector/`), in the same style as the resident app.
+
 <p align="center">
   <img src="docs/screenshots/landing-collector.png" width="80%" alt="Collector bin check" />
 </p>
 
-- View the pickup route and every bin on it.
-- Scan a bin's QR code to open its record.
-- Rate it **clean**, **minor** or **major** contamination, with an optional photo.
-- Log weights by waste category.
+- Sign in with a short code the committee issues from the admin dashboard. No password: the phone lives in a basement, and a code can be revoked instantly.
+- See the whole round: every block, three bins each, and which are already done today.
+- Scan a bin's QR sticker to jump straight to its check, or pick it from the list where the browser has no barcode support.
+- Rate it **clean**, **minor** or **major**, with a note and, for a contaminated bin, a photo.
+- Log weights by block and stream at handover.
 - Points come mainly from the collector's check, so a score can't be faked by spamming the camera.
+
+The admin dashboard has a matching **Collection** page: contamination rate by block, weights, collector accounts and their codes, and a printable sheet of QR stickers for every bin.
 
 ## Gamification
 
@@ -97,9 +102,32 @@ React + Vite web app for the committee.
   <img src="docs/screenshots/landing-ai.png" width="80%" alt="AI features" />
 </p>
 
-- **Image classifier** fine-tuned on Indian waste categories, with a vision-LLM fallback when confidence is low.
+### The photo classifier
+
+A MobileNetV3-Large fine-tuned on **eight waste categories** that an Indian household actually separates: food waste, paper, plastic, glass, metal, cloth and footwear, e-waste, and sanitary/reject. Each maps to one of the society's four collection streams.
+
+Everything to reproduce it is in [`ml/`](ml/) — see [ml/README.md](ml/README.md).
+
+| Measured on 2,080 held-out images | |
+|---|---|
+| Top-1 accuracy over 8 categories | **93.9%** |
+| Macro F1 | **0.939** |
+| Accuracy of the **bin** shown to the resident | **98.3%** |
+| Model shipped to the browser | 8.45 MB (fp16 ONNX) |
+| Inference in the browser | 25–90 ms |
+
+The model runs **on the resident's own phone** through ONNX Runtime's WebAssembly backend, so an ordinary scan costs nothing and sends no photo anywhere.
+
+### When the phone isn't sure
+
+Below 0.72 confidence the photo goes to a **vision LLM** (Groq) that is given the society's own guidelines and the on-device model's guesses as a hint. On the test set that keeps 87% of scans on the phone at 98.7% category accuracy; the rest get a second opinion that can read a label and name the actual object. It can also answer "that isn't waste", "I can't make that out", or "the guidelines don't cover this yet" — and the last of those is logged as a gap for the committee.
+
+Half precision was chosen by measurement, not by habit: fp32 scored 93.89% at 16.8 MB, fp16 93.85% at 8.45 MB, and int8 collapsed to 62.7% because MobileNetV3's hard-swish activations quantise badly. The numbers for every variant are in `ml/runs/<name>/report.json`.
+
+### The rest
+
 - **RAG chatbot** grounded in local waste rules. Retrieval picks the relevant society guidelines and an LLM (Groq) answers using only that text. If the rules don't cover the question, it says so and flags the gap for the committee.
-- **Feedback loop:** resident corrections retrain the shared model.
+- **Feedback loop:** when a resident taps "not the right bin" and picks the right one, the correction is stored next to the original guess. Those corrections are the training signal for the next version of the model, and the admin dashboard shows how often it happens.
 - **Forecasting** of waste volume, **anomaly alerts** for contamination spikes, and **clustering** of commonly mis-sorted items.
 
 ## Landing page
@@ -134,13 +162,15 @@ A scroll-driven 3D journey built with Three.js, GSAP ScrollTrigger and Lenis. A 
 ## Repository layout
 
 ```
-resident-web/   Resident web app (React + Vite): block + flat login, announcements, Ask
+resident-web/   Resident web app (React + Vite): login, announcements, Ask, photo Scan
 resident-app/   Full resident app (Tauri + React + TypeScript)
 admin/          Admin dashboard (React + Vite)
+collector/      Collector app (React + Vite): round, bin checks, weights
 landing/        3D landing page (Three.js + GSAP)
-lib/            API routes, Supabase store, RAG logic
+ml/             Training pipeline for the photo classifier (PyTorch -> ONNX)
+lib/            API routes, Supabase store, RAG logic, vision fallback
 api/            Vercel serverless entry for the API
-supabase/       Database schema (schema.sql)
+supabase/       Database schema (schema.sql, collector-and-scans.sql)
 legacy/         Original single-page classifier
 docs/           Screenshots
 ```
@@ -160,12 +190,17 @@ Without Supabase credentials the API uses an in-memory store, so you can develop
 ```bash
 cd admin && npm install && npm run dev          # http://localhost:5173  (password: admin123)
 cd resident-web && npm install && npm run dev   # http://localhost:1421
+cd collector && npm install && npm run dev      # http://localhost:1422  (code TEST01 in memory mode)
 cd resident-app && npx tauri android dev --host 127.0.0.1   # full app on a USB-connected Android phone
 cd landing && npm install && npm run dev        # http://localhost:5174
 ```
 
+The trained classifier is committed at `resident-web/public/model/`, so Scan works
+without touching Python. To retrain it, see [ml/README.md](ml/README.md).
+
 ## Deploying
 
-1. Create a Supabase project and run `supabase/schema.sql` in the SQL editor.
-2. Deploy the repo root as the API on Vercel with `GROQ_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` and `ADMIN_PASSWORD`.
-3. Deploy `resident-web`, `admin` and `landing` as separate Vercel projects (set each Root Directory). Set `VITE_API_URL` on the first two to the API URL.
+1. Create a Supabase project and run `supabase/schema.sql` in the SQL editor, then `supabase/collector-and-scans.sql` for the scan and collector tables. The second file only adds tables, so it is safe to run on a live database.
+2. Deploy the repo root as the API on Vercel with `GROQ_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` and `ADMIN_PASSWORD`. Set `GROQ_VISION_MODEL` only if Groq's multimodal line-up changes.
+3. Deploy `resident-web`, `admin`, `collector` and `landing` as separate Vercel projects (set each Root Directory). Set `VITE_API_URL` on the first three to the API URL.
+4. Add collectors from the admin dashboard's Collection page, print the bin stickers from there, and give each collector their code.

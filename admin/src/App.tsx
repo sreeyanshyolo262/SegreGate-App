@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LayoutDashboard, BookOpen, CircleHelp, Megaphone, Users, LogOut, Leaf, Lock } from "lucide-react";
+import { LayoutDashboard, BookOpen, CircleHelp, Megaphone, Users, Truck, LogOut, Leaf, Lock } from "lucide-react";
 import { api, hasKey, setKey } from "./api";
 import { Button, inputCls } from "./ui";
 import Dashboard from "./pages/Dashboard";
@@ -7,6 +7,7 @@ import Guidelines from "./pages/Guidelines";
 import Faqs from "./pages/Faqs";
 import Announcements from "./pages/Announcements";
 import Residents from "./pages/Residents";
+import Collection from "./pages/Collection";
 
 const NAV = [
   { id: "dash", label: "Dashboard", icon: LayoutDashboard },
@@ -14,6 +15,7 @@ const NAV = [
   { id: "faqs", label: "FAQs", icon: CircleHelp },
   { id: "news", label: "Announcements & Events", icon: Megaphone },
   { id: "people", label: "Residents", icon: Users },
+  { id: "collect", label: "Collection", icon: Truck },
 ] as const;
 export type Page = (typeof NAV)[number]["id"];
 
@@ -101,6 +103,7 @@ export default function App() {
           {page === "faqs" && <Faqs />}
           {page === "news" && <Announcements />}
           {page === "people" && <Residents />}
+          {page === "collect" && <Collection />}
         </main>
       </div>
     </div>

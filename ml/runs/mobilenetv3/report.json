@@ -1,0 +1,278 @@
+{
+  "test_images": 2080,
+  "top1_accuracy": 0.9394230769230769,
+  "macro_f1": 0.9389927992669533,
+  "bin_accuracy": 0.9826923076923076,
+  "per_class": [
+    {
+      "class": "e_waste",
+      "bin": "hazardous",
+      "support": 185,
+      "precision": 0.9836956521739131,
+      "recall": 0.9783783783783784,
+      "f1": 0.981029810298103
+    },
+    {
+      "class": "food_waste",
+      "bin": "wet",
+      "support": 149,
+      "precision": 0.9798657718120806,
+      "recall": 0.9798657718120806,
+      "f1": 0.9798657718120806
+    },
+    {
+      "class": "glass",
+      "bin": "dry",
+      "support": 347,
+      "precision": 0.9641791044776119,
+      "recall": 0.930835734870317,
+      "f1": 0.9472140762463342
+    },
+    {
+      "class": "metal",
+      "bin": "dry",
+      "support": 156,
+      "precision": 0.8402366863905325,
+      "recall": 0.9102564102564102,
+      "f1": 0.8738461538461538
+    },
+    {
+      "class": "paper",
+      "bin": "dry",
+      "support": 368,
+      "precision": 0.927027027027027,
+      "recall": 0.9320652173913043,
+      "f1": 0.929539295392954
+    },
+    {
+      "class": "plastic",
+      "bin": "dry",
+      "support": 334,
+      "precision": 0.8895705521472392,
+      "recall": 0.8682634730538922,
+      "f1": 0.8787878787878789
+    },
+    {
+      "class": "sanitary",
+      "bin": "reject",
+      "support": 166,
+      "precision": 0.9281437125748503,
+      "recall": 0.9337349397590361,
+      "f1": 0.9309309309309309
+    },
+    {
+      "class": "textile",
+      "bin": "dry",
+      "support": 375,
+      "precision": 0.9842105263157894,
+      "recall": 0.9973333333333333,
+      "f1": 0.9907284768211919
+    }
+  ],
+  "confusion": [
+    [
+      181,
+      0,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      146,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      323,
+      6,
+      3,
+      10,
+      1,
+      2
+    ],
+    [
+      2,
+      0,
+      1,
+      142,
+      4,
+      7,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      1,
+      343,
+      17,
+      5,
+      1
+    ],
+    [
+      0,
+      2,
+      8,
+      13,
+      13,
+      290,
+      6,
+      2
+    ],
+    [
+      0,
+      0,
+      1,
+      2,
+      5,
+      2,
+      155,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      374
+    ]
+  ],
+  "classes": [
+    "e_waste",
+    "food_waste",
+    "glass",
+    "metal",
+    "paper",
+    "plastic",
+    "sanitary",
+    "textile"
+  ],
+  "threshold_sweep": [
+    {
+      "threshold": 0.3,
+      "kept_pct": 0.9956730769230769,
+      "accuracy_when_kept": 0.9420569773056494,
+      "bin_accuracy_when_kept": 0.9830999517141478
+    },
+    {
+      "threshold": 0.35,
+      "kept_pct": 0.989423076923077,
+      "accuracy_when_kept": 0.9460641399416909,
+      "bin_accuracy_when_kept": 0.9854227405247813
+    },
+    {
+      "threshold": 0.4,
+      "kept_pct": 0.979326923076923,
+      "accuracy_when_kept": 0.9484536082474226,
+      "bin_accuracy_when_kept": 0.9857633775159549
+    },
+    {
+      "threshold": 0.45,
+      "kept_pct": 0.9644230769230769,
+      "accuracy_when_kept": 0.9541375872382851,
+      "bin_accuracy_when_kept": 0.9880358923230309
+    },
+    {
+      "threshold": 0.5,
+      "kept_pct": 0.9413461538461538,
+      "accuracy_when_kept": 0.9637385086823289,
+      "bin_accuracy_when_kept": 0.991317671092952
+    },
+    {
+      "threshold": 0.55,
+      "kept_pct": 0.9201923076923076,
+      "accuracy_when_kept": 0.9728317659352143,
+      "bin_accuracy_when_kept": 0.9921630094043887
+    },
+    {
+      "threshold": 0.6,
+      "kept_pct": 0.9081730769230769,
+      "accuracy_when_kept": 0.9756484912652197,
+      "bin_accuracy_when_kept": 0.9931180518793012
+    },
+    {
+      "threshold": 0.65,
+      "kept_pct": 0.8894230769230769,
+      "accuracy_when_kept": 0.9816216216216216,
+      "bin_accuracy_when_kept": 0.9945945945945946
+    },
+    {
+      "threshold": 0.7,
+      "kept_pct": 0.8653846153846154,
+      "accuracy_when_kept": 0.9866666666666667,
+      "bin_accuracy_when_kept": 0.9972222222222222
+    },
+    {
+      "threshold": 0.75,
+      "kept_pct": 0.8322115384615385,
+      "accuracy_when_kept": 0.9896013864818024,
+      "bin_accuracy_when_kept": 0.9982668977469671
+    },
+    {
+      "threshold": 0.8,
+      "kept_pct": 0.7879807692307692,
+      "accuracy_when_kept": 0.9908480780964003,
+      "bin_accuracy_when_kept": 0.9981696156192801
+    },
+    {
+      "threshold": 0.85,
+      "kept_pct": 0.7245192307692307,
+      "accuracy_when_kept": 0.9940278699402787,
+      "bin_accuracy_when_kept": 0.9993364299933643
+    },
+    {
+      "threshold": 0.9,
+      "kept_pct": 0.5048076923076923,
+      "accuracy_when_kept": 1.0,
+      "bin_accuracy_when_kept": 1.0
+    },
+    {
+      "threshold": 0.95,
+      "kept_pct": 0.0798076923076923,
+      "accuracy_when_kept": 1.0,
+      "bin_accuracy_when_kept": 1.0
+    }
+  ],
+  "recommended_threshold": 0.65,
+  "shipped_threshold": 0.72,
+  "onnx": {
+    "fp32": {
+      "file": "waste-mobilenetv3.onnx",
+      "mb": 16.84,
+      "top1_accuracy": 0.9389423076923077,
+      "macro_f1": 0.93863337132075,
+      "bin_accuracy": 0.9826923076923076,
+      "agreement_with_torch": 0.9995192307692308
+    },
+    "fp16": {
+      "file": "waste-mobilenetv3.fp16.onnx",
+      "mb": 8.45,
+      "top1_accuracy": 0.9384615384615385,
+      "macro_f1": 0.9382460756607723,
+      "bin_accuracy": 0.9826923076923076,
+      "agreement_with_torch": 0.9985576923076923
+    },
+    "int8": {
+      "file": "waste-mobilenetv3.int8.onnx",
+      "mb": 4.72,
+      "top1_accuracy": 0.6269230769230769,
+      "macro_f1": 0.6268409949640121,
+      "bin_accuracy": 0.7620192307692307,
+      "agreement_with_torch": 0.6370192307692307
+    }
+  }
+}

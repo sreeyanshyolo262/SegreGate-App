@@ -54,6 +54,14 @@ export type TroubleResult =
 
 export interface Session { block: Block; flat: string }
 
+/** What the server made of a photo the on-device model wasn't sure about. */
+export type VisionResult =
+  | { kind: "bin"; scanId: number | null; card: AnswerData; confidence: number | null; source: Source | null }
+  | { kind: "unclear"; reason: string }
+  | { kind: "not_waste"; saw: string }
+  | { kind: "not_covered"; item: string }
+  | { kind: "unavailable" };
+
 async function call<T>(path: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
@@ -76,6 +84,16 @@ export const api = {
   faqs: () => call<Faq[]>("/faqs"),
   troubleshoot: (problem: string, s: Session) => call<TroubleResult>("/troubleshoot", { problem, ...s }),
   ask: (question: string, s: Session) => call<Answer>("/ask", { question, ...s }),
+
+  // --- photo scan ---
+  /** Ask the server's vision model about a photo the on-device model couldn't place. */
+  vision: (image: string, hints: { label: string; confidence: number }[], s: Session) =>
+    call<VisionResult>("/vision", { image, hints, ...s }),
+  /** Record an answer the on-device model gave on its own. */
+  logScan: (scan: { item: string; predicted: string; confidence: number; bin: BinId }, s: Session) =>
+    call<{ id: number }>("/scans", { ...scan, ...s }),
+  /** "That's not right": the resident says which bin it should have been. */
+  correctScan: (id: number, bin: BinId) => call<{ ok: boolean }>(`/scans/${id}/correct`, { bin }),
 };
 
 const KEY = "sg-resident";

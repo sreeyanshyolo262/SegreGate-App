@@ -1,0 +1,8 @@
+# Training artefacts: large, reproducible from the scripts in this folder.
+.venv/
+.cache/
+data/
+runs/*/best.pt
+runs/*/*.onnx
+runs/*/_prepped.onnx
+__pycache__/
